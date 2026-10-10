@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+.worktrees/
+
+# PyInstaller and build output
+.build/
+build/
+dist/
+release/
+*.spec.bak
+
+# Local mutable app state
+data/
+
+# Internal planning material
+docs/
+tasks/
+
+# Private QA, packaging, and local scripts
+packaging-*/
+qa-captures/
+qa_*.py
+scripts/
+publication-*/
+*.exe
+*.dll
+*.zip
+.env
+.env.*
+*cookie*.txt
+config.json
+history.json
+
+# Local generated/runtime outputs
+downloads/
+audio/
+transcripts/
+reports/
+.cache/
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
