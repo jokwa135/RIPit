@@ -223,7 +223,7 @@ class DownloadView(ctk.CTkFrame):
 
     def _open_destination(self):
         try:
-            os.startfile(self._config.get("output_dir"))
+            os.startfile(os.path.normpath(self._config.get("output_dir")))
         except OSError as error:
             show_details(self, "Folder unavailable", str(error))
 
@@ -340,7 +340,8 @@ class DownloadView(ctk.CTkFrame):
         info = info or {}
         job = dict(url=url, fmt=fmt, batch=batch, title=info.get("title") or url,
                    site=info.get("extractor", ""), output_dir=self._config.get("output_dir", "."),
-                   template=self._config.get("filename_template", "%(title)s.%(ext)s"), cookies=self._cookies())
+                   template=self._config.get("filename_template", "%(title)s.%(ext)s"), cookies=self._cookies(),
+                   options={"impersonate": bool(info.get("_getrip_impersonate"))})
         item = DownloadItem(self._queue_frame, job, self._cancel_item, self._remove_item)
         item.pack(fill="x", pady=(0, 8))
         self._items.append(item)
@@ -368,6 +369,7 @@ class DownloadView(ctk.CTkFrame):
         try:
             item.task = self._downloader.download(job["url"], job["fmt"], job["output_dir"], job["template"],
                 cookies_from_browser=job["cookies"],
+                options=job.get("options"),
                 on_progress=lambda p, s, e, t: self._post(self._progress, item, p, s, e, t),
                 on_complete=lambda path: self._post(self._finish, item, "complete", path),
                 on_error=lambda msg: self._post(self._finish, item, "failed", msg),
@@ -389,7 +391,8 @@ class DownloadView(ctk.CTkFrame):
         if item.status in TERMINAL or item.status == "cancelling":
             return
         if item.status == "queued":
-            self._batch_pending.remove(item)
+            if item in self._batch_pending:
+                self._batch_pending.remove(item)
             self._finish(item, "cancelled")
         elif item.task:
             item.set_state("cancelling", "Cancelling · Waiting for the worker to stop…")
@@ -403,13 +406,16 @@ class DownloadView(ctk.CTkFrame):
             state = "cancelled"
         if state == "failed":
             item.error = redact_diagnostics(value)
-        item.set_state(state, "Failed · Open Details for the full error" if state == "failed" else None)
+            first_line = item.error.splitlines()[0][:110] if item.error else "Open Details for the full error"
+            item.set_state(state, f"Failed · {first_line}")
+        else:
+            item.set_state(state)
         if state == "complete":
             job = item.job
             title = os.path.splitext(os.path.basename(value))[0] if job["batch"] and value else job["title"]
             item.title_label.configure(text=title)
             try:
-                size = os.path.getsize(value) if value and os.path.exists(value) else 0
+                size = os.path.getsize(value) if value and os.path.isfile(value) else 0
                 self._history.add(dict(title=title, url=job["url"], format=job["fmt"], filepath=value,
                                        filesize=size, date=datetime.now().isoformat(), site=job["site"]))
             except OSError as error:

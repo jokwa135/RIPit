@@ -1,12 +1,14 @@
 from pathlib import Path
 from tkinter import filedialog
 import re
+import threading
 import customtkinter as ctk
+from core.paths import bin_dir
+from core.updater import APP_VERSION, update_ytdlp
 from ui.theme import COLORS, ACCENT_NAMES, BACKDROP_NAMES
 from ui.controls import Button, Dropdown, ScrollFrame, entry, label
 from ui.download_view import FORMAT_MAP, FORMAT_OPTIONS
 
-APP_VERSION = "1.0.0"
 COOKIE_MAP = {"None": "none", "Firefox": "firefox", "Chrome": "chrome", "Edge": "edge", "Brave": "brave", "Opera": "opera", "Vivaldi": "vivaldi"}
 
 
@@ -19,9 +21,12 @@ def valid_template(value):
 
 
 class SettingsView(ctk.CTkFrame):
-    def __init__(self, master, config, **kwargs):
+    def __init__(self, master, config, downloader=None, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self._config = config
+        self._downloader = downloader
+        self._engine_loaded = False
+        self._updating_ytdlp = False
         label(self, "Settings", 24, True).pack(fill="x", padx=24, pady=(18, 0))
         self.status = label(self, "Changes save automatically. Existing jobs keep their settings.", 12, secondary=True)
         self.status.pack(fill="x", padx=24, pady=(0, 12))
@@ -51,6 +56,13 @@ class SettingsView(ctk.CTkFrame):
         privacy = self._section("Privacy")
         self._cookie_menu = self._choice(privacy, "Browser cookies (optional)", list(COOKIE_MAP), self._cookies)
         self._help(privacy, "Off by default. Selecting a browser lets yt-dlp use its login cookies for your explicit previews and downloads. Nothing is read when you open Settings. Close the browser first if its cookie store is locked.")
+        engine = self._section("Engine")
+        engine_row = ctk.CTkFrame(engine, fg_color="transparent")
+        engine_row.pack(fill="x", pady=4)
+        self._engine_label = label(engine_row, "Checking tools…", 12, secondary=True, wraplength=340, justify="left")
+        self._engine_label.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        self._update_ytdlp_btn = Button(engine_row, "Update yt-dlp", width=132, command=self._update_ytdlp)
+        self._update_ytdlp_btn.pack(side="right")
         about = self._section("About")
         label(about, f"GetRip v{APP_VERSION} · by J.S.", bold=True).pack(fill="x")
         label(about, "Powered by yt-dlp and ffmpeg.", secondary=True).pack(fill="x")
@@ -86,6 +98,65 @@ class SettingsView(ctk.CTkFrame):
         self._backdrop_menu.set(BACKDROP_NAMES.get(self._config.get("backdrop"), "Graphite"))
         self._format_menu.set(next((k for k, v in FORMAT_MAP.items() if v == self._config.get("default_format")), "Best Quality"))
         self._cookie_menu.set(next((k for k, v in COOKIE_MAP.items() if v == self._config.get("cookies_browser")), "None"))
+        if not self._engine_loaded and not self._updating_ytdlp:
+            self._load_engine_info()
+
+    def _load_engine_info(self):
+        if not self._downloader or not hasattr(self._downloader, "diagnose_download_env"):
+            self._engine_loaded = True
+            self._engine_label.configure(text="Engine status unavailable in test mode")
+            self._update_ytdlp_btn.configure(state="disabled")
+            return
+        self._engine_loaded = True
+
+        def _worker():
+            env = self._downloader.diagnose_download_env()
+            yt_ver = env.get("ytdlp_version", "not found")
+            deno_ver = (env.get("deno_version", "not found") or "not found").splitlines()[0]
+            if deno_ver.startswith("deno "):
+                deno_ver = deno_ver.split(" ", 2)[1]
+            ff_ver = env.get("ffmpeg_version", "not found")
+            if ff_ver.startswith("ffmpeg version "):
+                ff_ver = ff_ver[len("ffmpeg version "):].split(" ", 1)[0].split("-", 1)[0]
+            summary = f"yt-dlp {yt_ver} · Deno {deno_ver} · FFmpeg {ff_ver}"
+            try:
+                self.after(0, lambda: self._set_engine_summary(summary))
+            except RuntimeError:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _set_engine_summary(self, summary):
+        if self.winfo_exists():
+            self._engine_label.configure(text=summary)
+
+    def _update_ytdlp(self):
+        if self._updating_ytdlp or not self._downloader or not hasattr(self._downloader, "diagnose_download_env"):
+            return
+        self._updating_ytdlp = True
+        self._update_ytdlp_btn.configure(text="Updating…", state="disabled")
+        self._feedback("Updating yt-dlp…")
+
+        def _done(ok, result):
+            try:
+                self.after(0, lambda: self._on_ytdlp_updated(ok, result))
+            except RuntimeError:
+                pass
+
+        update_ytdlp(self._downloader.ytdlp, _done)
+
+    def _on_ytdlp_updated(self, ok, result):
+        if not self.winfo_exists():
+            return
+        self._updating_ytdlp = False
+        self._update_ytdlp_btn.configure(text="Update yt-dlp", state="normal")
+        if ok:
+            self._downloader.use_ytdlp(bin_dir() / "yt-dlp.exe")
+            self._engine_loaded = False
+            self._load_engine_info()
+            self._feedback(f"yt-dlp updated to {result}.")
+        else:
+            self._feedback(result, error=True)
 
     def _feedback(self, text, error=False):
         self.status.configure(text=text, text_color=COLORS["error" if error else "text_secondary"], wraplength=540)

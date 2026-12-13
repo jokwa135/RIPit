@@ -170,9 +170,12 @@ class ScrollFrame(ctk.CTkScrollableFrame):
     """Keep keyboard-focused children in view as well as mouse scrolling."""
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
+        self._destroyed = False
         self._focus_binding = self.winfo_toplevel().bind("<FocusIn>", self._reveal, add="+")
 
     def _reveal(self, event):
+        if self._destroyed or not self.winfo_exists():
+            return
         widget = event.widget
         if not str(widget).startswith(str(self) + "."):
             return
@@ -187,5 +190,5 @@ class ScrollFrame(ctk.CTkScrollableFrame):
             canvas.yview_moveto((y + widget.winfo_height() - canvas.winfo_height() + 8) / height)
 
     def destroy(self):
-        self.winfo_toplevel().unbind("<FocusIn>", self._focus_binding)
+        self._destroyed = True
         super().destroy()

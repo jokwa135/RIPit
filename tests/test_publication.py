@@ -8,4 +8,4 @@ class PublicationMetadataTests(unittest.TestCase):
         self.assertEqual(GITHUB_REPO_URL, "https://github.com/jokwa135/GetRip")
 
     def test_first_release_version(self):
-        self.assertEqual(APP_VERSION, "1.0.0")
+        self.assertEqual(APP_VERSION, "1.1.0")

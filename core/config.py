@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime
 
 from core.paths import app_dir, default_download_dir
@@ -39,9 +40,11 @@ class Config:
             self.save()
 
     def save(self):
+        tmp = self._path.with_suffix(".json.tmp")
         try:
-            with open(self._path, "w", encoding="utf-8") as f:
+            with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(self._data, f, indent=2)
+            os.replace(tmp, self._path)
         except OSError:
             pass
 
@@ -73,9 +76,11 @@ class History:
             self.save()
 
     def save(self):
+        tmp = self._path.with_suffix(".json.tmp")
         try:
-            with open(self._path, "w", encoding="utf-8") as f:
+            with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(self._entries, f, indent=2)
+            os.replace(tmp, self._path)
         except OSError:
             pass
 

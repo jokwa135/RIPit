@@ -1,23 +1,25 @@
 # GetRip
 
 GetRip is a standalone Windows desktop downloader powered by
-[yt-dlp](https://github.com/yt-dlp/yt-dlp) and
+[yt-dlp](https://github.com/yt-dlp/yt-dlp), [Deno](https://deno.com/), and
 [FFmpeg](https://ffmpeg.org/).
 
 Paste a supported media URL, fetch its details, choose a format, and download.
 GetRip stores its settings and history locally and does not include telemetry.
 
+## Editions
+
+- **GetRip v2 (`getrip-tauri/`):** Native desktop app built with Rust, Tauri, and React. Includes translucent theme presets and custom color wheel, single-link and batch queues, quality and container presets (`mp4`/`mkv`/`webm` + `mp3`/`m4a`/`opus`/`wav`/`flac`), browser/file cookies, TLS browser impersonation, subtitle/chapter/SponsorBlock options, custom yt-dlp flags, and an in-app `yt-dlp` updater (`stable` / `nightly`).
+- **Legacy Python Desktop (`app.py`, `core/`, `ui/`):** Updated CustomTkinter source and regression suite.
+
 ## Features
 
 - Single-file Windows release; no Python installation required
-- Best quality, 1080p, 720p, 480p, MP3, and M4A presets
-- Batch downloads
-- Optional browser-cookie access for content that requires an authenticated session
-- Local download history
-- Redesigned Downloads, History, and Settings views with a persistent sidebar
-- Three-slot batch queue with explicit pending, processing, cancellation, and error states
-- Searchable history and confirmed history clearing (downloaded files are retained)
-- Light and dark themes, configurable palettes, keyboard focus, and reduced motion
+- Best quality up to 4K (`2160p`), `1440p`, `1080p`, `720p`, `480p`, `360p`, and audio extraction presets
+- Single-link and concurrent batch downloads with live progress and clean cancellation
+- Optional browser-cookie access, `cookies.txt`, proxy, rate-limit, geo-bypass, and impersonation controls
+- Searchable local download history (removing records never deletes downloaded files)
+- Built-in `yt-dlp`, Deno, and FFmpeg status checks plus in-app `yt-dlp` update controls in Settings
 
 ## Verification Limits
 

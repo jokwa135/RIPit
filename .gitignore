@@ -45,3 +45,11 @@ Thumbs.db
 .DS_Store
 .vscode/
 .idea/
+
+# Web / Rust / Tauri build artifacts
+node_modules/
+target/
+web/dist/
+webview/
+bin/
+src-tauri/gen/

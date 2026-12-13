@@ -67,7 +67,7 @@ class AppWindow(ctk.CTk):
         self._views = {
             "downloads": DownloadView(self._content, self.downloader, self.config, self.history),
             "history": HistoryView(self._content, self.history, self.config),
-            "settings": SettingsView(self._content, self.config),
+            "settings": SettingsView(self._content, self.config, downloader=self.downloader),
         }
         for view in self._views.values():
             view.grid(row=0, column=0, sticky="nsew")

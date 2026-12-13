@@ -117,11 +117,17 @@ class RedesignTests(unittest.TestCase):
         cls.app.report_callback_exception = lambda *args: cls.callback_errors.append(args)
         cls.app.geometry("960x680+40+40")
         cls.app.update()
-        cls.app.after(20000, cls.app.destroy)  # bounded even if a modal test goes wrong
+        cls._watchdog_id = cls.app.after(60000, cls.app.destroy)  # bounded even if a modal test goes wrong
 
     @classmethod
     def tearDownClass(cls):
-        cls.app.destroy()
+        if getattr(cls, "_watchdog_id", None):
+            try:
+                cls.app.after_cancel(cls._watchdog_id)
+            except Exception:
+                pass
+        if cls.app.winfo_exists():
+            cls.app.destroy()
         if cls.callback_errors:
             raise AssertionError(cls.callback_errors)
 
@@ -235,7 +241,11 @@ class RedesignTests(unittest.TestCase):
         settings.refresh_values()
 
     def test_09_keyboard_button_and_dropdown(self):
+        self.app.lift()
+        self.app.attributes("-topmost", True)
         self.app.focus_force()
+        self.app.update()
+        self.app.attributes("-topmost", False)
         self.view.batch_btn.focus_set()
         self.app.update()
         self.assertTrue(self.view.batch_btn.focused)
@@ -244,6 +254,7 @@ class RedesignTests(unittest.TestCase):
         self.assertTrue(self.view._batch_open)
         combo = self.view._batch_format_menu.combo
         combo.focus_set()
+        self.app.update()
         combo.event_generate("<Down>")
         self.app.update()
         self.assertEqual(combo.get(), "1080p")

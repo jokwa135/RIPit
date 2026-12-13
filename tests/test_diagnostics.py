@@ -79,6 +79,13 @@ class DownloadCommandTests(unittest.TestCase):
         self.assertIn("--merge-output-format", cmd)
         self.assertIn("mp4", cmd)
 
+    def test_download_command_includes_double_prefixed_progress_template(self):
+        d = Downloader(ytdlp_path="yt-dlp.exe", ffmpeg_path="D:\\tools")
+        cmd = d.build_download_command(
+            "https://youtube.com/watch?v=abc", "best", "D:\\out", "%(title)s.%(ext)s")
+        idx = cmd.index("--progress-template")
+        self.assertEqual(cmd[idx + 1], "download:download:%(progress)j")
+
     def test_command_includes_no_playlist(self):
         d = Downloader(ytdlp_path="yt-dlp.exe", ffmpeg_path="D:\\tools")
         cmd = d.build_download_command(

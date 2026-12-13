@@ -1,6 +1,11 @@
+from io import StringIO
 import unittest
+from unittest.mock import patch
 
 from core.downloader import (
+    DownloadTask,
+    Downloader,
+    _stem,
     build_metadata_command,
     parse_metadata_stdout,
     parse_output_filepath,
@@ -23,6 +28,55 @@ class DownloaderOutputTests(unittest.TestCase):
         line = '[Merger] Merging formats into "D:\\Videos\\clip.mp4"'
 
         self.assertEqual(parse_output_filepath(line), "D:\\Videos\\clip.mp4")
+
+    def test_parses_already_downloaded_line(self):
+        line = "[download] D:\\Videos\\clip.mp4 has already been downloaded"
+
+        self.assertEqual(parse_output_filepath(line), "D:\\Videos\\clip.mp4")
+
+    def test_parses_moving_file_line(self):
+        line = '[MoveFiles] Moving file "D:\\Videos\\clip.temp.mp4" to "D:\\Videos\\clip.mp4"'
+
+        self.assertEqual(parse_output_filepath(line), "D:\\Videos\\clip.mp4")
+
+    def test_stem_strips_compound_format_and_temp_suffix(self):
+        self.assertEqual(_stem("D:\\Videos\\clip.f313+140.mp4"), "D:\\Videos\\clip")
+        self.assertEqual(_stem("D:\\Videos\\clip.temp.mp4"), "D:\\Videos\\clip")
+        self.assertEqual(_stem("D:\\Videos\\clip.mp4"), "D:\\Videos\\clip")
+
+    def test_run_once_parses_prefixed_and_raw_progress_json(self):
+        class FakeProc:
+            def __init__(self, lines):
+                self.pid = 1234
+                self.stdout = StringIO(lines)
+                self.stderr = StringIO("")
+                self.returncode = 0
+
+            def poll(self):
+                return self.returncode
+
+            def wait(self):
+                return self.returncode
+
+        lines = (
+            'download:{"downloaded_bytes": 0, "total_bytes": 1000, "_speed_str": "1.0MiB/s", "_eta_str": "00:01", "status": "downloading"}\n'
+            '{"downloaded_bytes": 500, "total_bytes_estimate": 1000, "_speed_str": "2.0MiB/s", "_eta_str": "00:01", "status": "downloading"}\n'
+            '[download] D:\\Videos\\clip.mp4 has already been downloaded\n'
+        )
+        d = Downloader(ytdlp_path="yt-dlp.exe", ffmpeg_path="D:\\tools")
+        task = DownloadTask("https://example.com/v", "best")
+        progress = []
+        with patch("core.downloader.subprocess.Popen", return_value=FakeProc(lines)):
+            rc, stderr_text, files, last_error = d._run_once(
+                ["yt-dlp.exe"], task, lambda *a: progress.append(a), None
+            )
+        self.assertEqual(rc, 0)
+        self.assertEqual(stderr_text, "")
+        self.assertIsNone(last_error)
+        self.assertEqual(files, ["D:\\Videos\\clip.mp4"])
+        self.assertEqual(len(progress), 2)
+        self.assertEqual(progress[0][0], 0.0)
+        self.assertEqual(progress[1][0], 50.0)
 
     def test_ignores_non_path_line(self):
         self.assertIsNone(parse_output_filepath("[download] 47.2% of 10.00MiB"))

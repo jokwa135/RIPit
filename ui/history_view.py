@@ -67,10 +67,12 @@ class HistoryView(ctk.CTkFrame):
         try:
             if not path or not os.path.exists(path):
                 show_details(self, "File not found", "The file may have been moved or removed. This history record has been kept.")
-            elif folder:
-                subprocess.Popen(["explorer", "/select,", path])
             else:
-                os.startfile(path)
+                norm = os.path.normpath(path)
+                if folder:
+                    subprocess.Popen(["explorer", "/select,", norm])
+                else:
+                    os.startfile(norm)
         except OSError as error:
             show_details(self, "Could not open file", str(error))
 

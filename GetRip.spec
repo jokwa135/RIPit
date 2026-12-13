@@ -10,7 +10,7 @@ source_data = [(str(p), folder) for folder in ('core', 'ui', 'assets')
 a = Analysis(
     ['app.py'],
     pathex=['.'],
-    binaries=[('../yt-dlp.exe', '.'), ('../ffmpeg.exe', '.')],
+    binaries=[('../yt-dlp.exe', '.'), ('../ffmpeg.exe', '.'), ('../deno.exe', '.')],
     datas=source_data,
     hiddenimports=[],
     hookspath=[],
@@ -33,7 +33,7 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    upx_exclude=[],
+    upx_exclude=['yt-dlp.exe', 'ffmpeg.exe', 'deno.exe'],
     runtime_tmpdir=None,
     console=False,
     disable_windowed_traceback=False,
