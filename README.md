@@ -1,81 +1,103 @@
-# GetRip
+<p align="center">
+  <img src="assets/ripit-256.png" alt="RIPit Icon" width="112" />
+</p>
 
-GetRip is a standalone Windows desktop downloader powered by
-[yt-dlp](https://github.com/yt-dlp/yt-dlp), [Deno](https://deno.com/), and
-[FFmpeg](https://ffmpeg.org/).
+<h1 align="center">RIPit</h1>
 
-Paste a supported media URL, fetch its details, choose a format, and download.
-GetRip stores its settings and history locally and does not include telemetry.
+<p align="center">
+  <strong>Fast, commercial-grade Rust &amp; Tauri v2 desktop media downloader with live ISLEit island sync</strong>
+</p>
 
-## Editions
+<p align="center">
+  <a href="https://www.jsxcreatives.com"><img src="assets/jsx-creatives-logo.png" alt="JSX Creatives" height="36" /></a>
+</p>
 
-- **GetRip v2 (`getrip-tauri/`):** Native desktop app built with Rust, Tauri, and React. Includes translucent theme presets and custom color wheel, single-link and batch queues, quality and container presets (`mp4`/`mkv`/`webm` + `mp3`/`m4a`/`opus`/`wav`/`flac`), browser/file cookies, TLS browser impersonation, subtitle/chapter/SponsorBlock options, custom yt-dlp flags, and an in-app `yt-dlp` updater (`stable` / `nightly`).
-- **Legacy Python Desktop (`app.py`, `core/`, `ui/`):** Updated CustomTkinter source and regression suite.
+<p align="center">
+  <a href="https://github.com/jokwa135/RIPit/releases/latest"><img src="https://img.shields.io/github/v/release/jokwa135/RIPit?style=flat-square&color=111111" alt="Latest Release" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-111111?style=flat-square" alt="Windows, macOS, Linux" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-E05A5A?style=flat-square" alt="MIT License" /></a>
+  <a href="https://buymeacoffee.com/jokwa135"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" /></a>
+</p>
 
-## Features
+<p align="center">
+  <img src="docs/screenshots/downloads.png" alt="RIPit Downloads" width="760" />
+</p>
 
-- Single-file Windows release; no Python installation required
-- Best quality up to 4K (`2160p`), `1440p`, `1080p`, `720p`, `480p`, `360p`, and audio extraction presets
-- Single-link and concurrent batch downloads with live progress and clean cancellation
-- Optional browser-cookie access, `cookies.txt`, proxy, rate-limit, geo-bypass, and impersonation controls
-- Searchable local download history (removing records never deletes downloaded files)
-- Built-in `yt-dlp`, Deno, and FFmpeg status checks plus in-app `yt-dlp` update controls in Settings
+**RIPit** (formerly GetRip) is a sleek, native Rust + Tauri v2 desktop media downloader built for speed, precision, and zero clutter. Grab 4K video, lossless audio, playlists, and exact time-range clips across 1,000+ sites with live queue controls and optional **ISLEit** Dynamic Island progress tracking.
 
-## Verification Limits
+## More Views
 
-Native Windows regression tests and a packaged startup smoke test are verified.
-Live internet downloads, cancellation in the frozen executable, and comprehensive
-DPI/accessibility coverage are not yet verified.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/history.png" alt="RIPit History" /><br />
+      <sub>Searchable History</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/settings.png" alt="RIPit Appearance Settings" /><br />
+      <sub>Appearance &amp; Surface Controls</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/downloads-light.png" alt="RIPit Studio Light Mode" /><br />
+      <sub>Studio Light Mode</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/about.png" alt="RIPit About" /><br />
+      <sub>About</sub>
+    </td>
+  </tr>
+</table>
 
-## Download
+## Highlights
 
-Download [`GetRip-v1.0.0-windows-x64.exe`](https://github.com/jokwa135/GetRip/releases/download/v1.0.0/GetRip-v1.0.0-windows-x64.exe)
-from the [GitHub Releases page](https://github.com/jokwa135/GetRip/releases).
-Download the accompanying checksums and third-party license materials as well.
+- **Single, Playlist &amp; Batch Queue**: Paste one URL or a list of links, probe rich metadata (title, creator, duration, max resolution, codecs, approximate size), and run parallel downloads with per-item Pause, Resume, Cancel, Retry, and Clear Done.
+- **Video &amp; Lossless Audio Presets**: Pick `Best`, `4K · 2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p` in `MP4`, `MKV`, or `WebM`, or extract `MP3`, `M4A`, `FLAC`, `OPUS`, `WAV`, or original audio.
+- **Exact Time-Range Clipping**: Toggle `Trim` and set `Start` and `End` timestamps (`MM:SS` or `HH:MM:SS`) to cut and download only the section you need with keyframe-accurate cuts.
+- **Smart Media Options**: One-click toggles for `Subtitles`, `Thumbnail`, `Metadata`, `Chapters`, `Playlists` (with item ranges like `1-5`), and `SponsorBlock`, plus custom filename templates and speed limits.
+- **Built-In Engine Health &amp; One-Click Updater**: Inspect live versions of `yt-dlp`, `FFmpeg`, `FFprobe`, and `Deno`, switch between `Stable` and `Nightly` channels, and install or update `yt-dlp` right inside Settings.
+- **Browser Cookies &amp; Impersonation**: Optional cookie import from Chrome, Edge, Firefox, Brave, Opera, or Vivaldi (or a custom cookies file), automatic Chrome impersonation retry on strict sites, proxy support, and geo-bypass.
+- **Carbon Dark &amp; Studio Light UI**: Pure neutral surfaces (`R=G=B`), GoldmanUI typography, custom 2D spectrum surface picker, and smooth motion controls with Reduced Motion support.
+- **Cross-Platform Process Safety**: Windows Job Objects and POSIX process groups (`setpgid`/`kill`) guarantee clean cancellation and zero orphaned child processes on Windows, macOS, and Linux.
+- **Seamless GetRip Upgrade**: Automatically migrates existing GetRip settings and download history into RIPit on first launch.
 
-The v1.0.0 executable is unsigned. Windows SmartScreen may show an
-"Unknown publisher" warning. Verify the SHA-256 checksum shown in the release
-notes before running it.
+## ISLEit Integration
 
-## Use
+When [ISLEit](https://github.com/jokwa135/isleit) is running, RIPit connects automatically over ISLEit's local loopback JSON-RPC 2.0 API (zero configuration, 250ms timeout, non-blocking):
 
-1. Run `GetRip-v1.0.0-windows-x64.exe`.
-2. Paste a media URL.
-3. Select **Preview**.
-4. Choose a format.
-5. Select **Download**.
+- **Auto-Registration**: Registers RIPit as a native ISLEit plugin on startup (`%LOCALAPPDATA%\ISLEit\plugins\ripit.json` + `isleit.registerPlugin`).
+- **Live Progress Card**: Streams active download progress, speed, ETA, and title to the island (`isleit.pushWidget` + `isleit.activityUpdate`) and clears automatically when idle or on exit.
+- **Completion &amp; Error Toasts**: Fires crisp Dynamic Island notifications (`isleit.toast`) the moment a download finishes or fails.
+- **Send to Shelf**: Push any completed download from Queue or History straight onto your ISLEit Shelf (`isleit.shelfAdd`) for instant drag-and-drop.
 
-Downloads are written to the configured output folder. Browser-cookie access is
-off by default and must be enabled in Settings.
+## Download & Install
 
-Please respect copyright, site terms, and applicable law. GetRip does not grant
-permission to download content.
+Grab the latest release from [GitHub Releases](https://github.com/jokwa135/RIPit/releases):
 
-## Build From Source
+- **Windows (x64)**: Run `RIPit-Setup-3.0.0-x64.exe` or extract `ripit-3.0.0-win-x64.zip` and launch `ripit.exe`.
+- **macOS (Apple Silicon &amp; Intel)**: Open `RIPit_3.0.0_*.dmg` and drag `RIPit.app` to Applications.
+- **Linux (x64)**: Install the `.deb` package or run the `.AppImage`.
 
-See [BUILDING.md](BUILDING.md) for the pinned toolchain, dependency versions,
-input hashes, and build command.
+## Building & Testing
 
-## Privacy and Security
+```powershell
+npm ci
+npm run build:web
+cargo test --manifest-path src-tauri/Cargo.toml
+cargo build --release --manifest-path src-tauri/Cargo.toml
+```
 
-Settings and history are stored locally beside the executable under
-`getrip/data/`. GetRip sends URLs to the destination service through yt-dlp and
-loads media thumbnails returned by that service. It does not include analytics
-or telemetry.
+To build the Windows portable ZIP, Inno Setup installer, and `SHA256SUMS.txt`:
 
-Security reports are handled as described in [SECURITY.md](SECURITY.md).
-
-## Credits
-
-Project contributors and development assistants are listed in
-[CONTRIBUTORS.md](CONTRIBUTORS.md). GetRip depends on work by the yt-dlp,
-FFmpeg, Python, CustomTkinter, Pillow, PyInstaller, and font communities; see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for exact versions,
-attributions, source links, and license locations.
+```powershell
+.\installer\build-win-dist.ps1
+```
 
 ## License
 
-GetRip's original source code is licensed under the [MIT License](LICENSE).
-Bundled third-party components retain their own licenses. In particular, the
-downloadable Windows binary contains GPL-licensed yt-dlp and FFmpeg executables;
-redistribution of that binary must also satisfy those licenses.
+MIT — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Support
+
+RIPit is free and open-source, built by [JSX Creatives](https://www.jsxcreatives.com). If it saved you time, you can support development on [Buy Me a Coffee](https://buymeacoffee.com/jokwa135).

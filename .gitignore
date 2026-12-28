@@ -1,55 +1,34 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv*/
-.worktrees/
-
-# PyInstaller and build output
-.build/
+# Build and packaging output
 build/
 dist/
 release/
-*.spec.bak
+target/
+web/dist/
+src-tauri/gen/
+node_modules/
 
-# Local mutable app state
+# Local mutable app state and binaries
 data/
-
-# Internal planning material
-docs/
-tasks/
-
-# Private QA, packaging, and local scripts
-packaging-*/
-qa-captures/
-qa_*.py
-scripts/
-publication-*/
+bin/
+webview/
 *.exe
 *.dll
 *.zip
+*.msi
+*.dmg
+*.deb
+*.AppImage
+
+# Secrets and local user data
 .env
 .env.*
 *cookie*.txt
 config.json
 history.json
-
-# Local generated/runtime outputs
 downloads/
-audio/
-transcripts/
-reports/
-.cache/
 
-# OS/editor noise
+# OS and editor noise
 Thumbs.db
 .DS_Store
 .vscode/
 .idea/
-
-# Web / Rust / Tauri build artifacts
-node_modules/
-target/
-web/dist/
-webview/
-bin/
-src-tauri/gen/

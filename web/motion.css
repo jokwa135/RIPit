@@ -1,0 +1,177 @@
+.fx {
+  pointer-events: none;
+  flex: none;
+}
+
+.fx.fx-focus, .fx.fx-send {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.fx > :is([data-beam], [data-voice-beam]) {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.fx.fx-focus {
+  opacity: 0.65;
+}
+
+.fx.fx-send {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--beam-color, var(--accent)) 42%, transparent);
+}
+
+.fx.fx-send::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(22%, 110px);
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--beam-color, var(--accent)) 64%, white);
+  box-shadow: 0 0 12px 2px var(--beam-color, var(--accent));
+  offset-path: inset(1px round 14px);
+  animation: travel 1.65s linear infinite;
+}
+
+@keyframes travel {
+  to { offset-distance: 100%; }
+}
+
+.fx.fx-wait {
+  width: 22px !important;
+  height: 22px !important;
+  flex: none;
+  filter: brightness(1.3);
+}
+
+/* Brushed MetalFx Primary Buttons */
+.metal-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+.metal-btn.sm {
+  height: 30px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+
+.metal-btn.silver {
+  background: linear-gradient(115deg, #a6a6a6, #f7f7f7 28%, #c4c4c4 52%, #eeeeee 80%, #9b9b9b);
+  color: #111111;
+}
+.metal-btn.silver:enabled:hover {
+  filter: brightness(1.06);
+}
+
+.metal-btn.chromatic {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 74%, #111111), var(--accent), color-mix(in srgb, var(--accent) 82%, #1a1a1a));
+  color: #ffffff;
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.metal-btn.chromatic:enabled:hover {
+  filter: brightness(1.08);
+}
+
+.metal-btn .metal-rim {
+  overflow: clip;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.metal-btn .metal-rim .metal-fx-inner {
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.22);
+  background: linear-gradient(rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.08) 48%, rgba(0, 0, 0, 0.14) 60%, rgba(255, 255, 255, 0.06));
+}
+
+.metal-btn:disabled {
+  opacity: 0.48;
+  filter: saturate(0.45);
+}
+
+/* Liquid Gooey Indicator */
+.liquid-wrap {
+  position: relative;
+}
+
+.liquid-surface {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.liquid-surface [data-gooey-svg] {
+  opacity: 0.94;
+}
+
+.liquid-surface .liquid-pill {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.liquid-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  transition: transform 230ms var(--spring), width 230ms var(--spring), height 230ms var(--spring);
+  pointer-events: none;
+}
+
+.liquid-pill.solid {
+  border-radius: 8px;
+  background: var(--accent);
+}
+
+/* Live shimmer sweep on active progress bars */
+.progress-fill.shimmer {
+  background-size: 200% 100%;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 80%, white) 0%,
+    #ffffff 35%,
+    var(--accent) 65%,
+    color-mix(in srgb, var(--accent) 80%, white) 100%
+  );
+  animation: progress-sweep 1.5s linear infinite;
+}
+
+@keyframes progress-sweep {
+  from { background-position: 200% 0; }
+  to { background-position: 0% 0; }
+}
+
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
